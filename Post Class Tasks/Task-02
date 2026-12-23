@@ -1,0 +1,67 @@
+create_farms_table <- function(farm_id, farm_name, location_region, established_year) {
+  if (any(duplicated(farm_id))) stop("Error: Duplicate farm_id detected.")
+  if (any(is.na(farm_id)) || any(is.na(farm_name))) stop("Error: ID and Name cannot be NA.")
+  
+  data.frame(
+    farm_id = as.character(farm_id),
+    farm_name = as.character(farm_name),
+    location_region = as.character(location_region),
+    established_year = as.integer(established_year),
+    stringsAsFactors = FALSE
+  )
+}
+
+create_fields_table <- function(field_id, farm_id, area_hectares, soil_type, primary_crop, valid_farms_df) {
+  if (any(duplicated(field_id))) stop("Error: Duplicate field_id detected.")
+  
+  if (!all(farm_id %in% valid_farms_df$farm_id)) {
+    stop("Error: Referential integrity violation. Unknown farm_id found.")
+  }
+  
+  if (any(area_hectares <= 0)) stop("Error: area_hectares must be greater than 0.")
+  
+  allowed_soils <- c("Loam", "Clay", "Sandy", "Silt")
+  if (!all(soil_type %in% allowed_soils)) {
+    stop("Error: Invalid soil_type. Must be Loam, Clay, Sandy, or Silt.")
+  }
+  
+  data.frame(
+    field_id = as.character(field_id),
+    farm_id = as.character(farm_id),
+    area_hectares = as.numeric(area_hectares),
+    soil_type = factor(soil_type, levels = allowed_soils),
+    primary_crop = as.character(primary_crop),
+    stringsAsFactors = FALSE
+  )
+}
+
+farms_core <- create_farms_table(
+  farm_id = c("FRM-01", "FRM-02"),
+  farm_name = c("Green Valley Estates", "Cauvery Delta Farms"),
+  location_region = c("North Zone", "South Zone"),
+  established_year = c(2015, 2018)
+)
+
+fields_core <- create_fields_table(
+  field_id = c("FLD-101", "FLD-102", "FLD-201", "FLD-202"),
+  farm_id = c("FRM-01", "FRM-01", "FRM-02", "FRM-02"),
+  area_hectares = c(12.5, 8.0, 15.2, 10.4),
+  soil_type = c("Loam", "Clay", "Silt", "Loam"),
+  primary_crop = c("Wheat", "Maize", "Rice", "Sugarcane"),
+  valid_farms_df = farms_core
+)
+
+agri_platform_repo <- list(
+  farms = farms_core,
+  fields = fields_core
+)
+class(agri_platform_repo) <- "AgriDataPlatform"
+
+cat("\n=== TASK 2: FARMS CORE DATA ===\n")
+print(agri_platform_repo$farms)
+
+cat("\n=== TASK 2: FIELDS CORE DATA ===\n")
+print(agri_platform_repo$fields)
+
+cat("\n=== TASK 2: DATA STRUCTURE SUMMARY ===\n")
+str(agri_platform_repo)
