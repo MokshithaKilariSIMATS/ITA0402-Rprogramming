@@ -1,0 +1,28 @@
+platform_enquiry <- list(
+  objective = "Optimize crop yield and resource allocation across multiple farms.",
+  key_questions = c(
+    "Q1: Which soil types yield the highest output per hectare for specific crops?",
+    "Q2: How does irrigation frequency impact crop health across different field sizes?",
+    "Q3: What is the total cultivated area and projected yield per farm?"
+  ),
+  target_users = c("Agronomists", "Farm Managers", "Data Analysts")
+)
+
+data_architecture_blueprint <- data.frame(
+  Entity = c("Farms", "Farms", "Farms", "Fields", "Fields", "Fields", "Fields", "Fields"),
+  Attribute = c("farm_id", "farm_name", "location_region", 
+                "field_id", "farm_id", "area_hectares", "soil_type", "primary_crop"),
+  Data_Type = c("Character (PK)", "Character", "Character", 
+                "Character (PK)", "Character (FK)", "Numeric", "Factor", "Character"),
+  Constraint = c("Unique, Not Null", "Not Null", "Not Null", 
+                 "Unique, Not Null", "References Farms(farm_id)", "> 0", "Loam/Clay/Sandy/Silt", "Not Null"),
+  stringsAsFactors = FALSE
+)
+
+cat("=== TASK 1: PLATFORM ENQUIRY ===\n")
+print(platform_enquiry)
+
+cat("\n=== TASK 1: DATA ARCHITECTURE BLUEPRINT ===\n")
+print(data_architecture_blueprint)
+
+
