@@ -1,0 +1,40 @@
+run_farm_crop_engine <- function(clean_df) {
+  agg_df <- aggregate(yield_tons ~ farm_id + crop, data = clean_df, FUN = sum)
+  
+  farms <- sort(unique(agg_df$farm_id))
+  crops <- sort(unique(agg_df$crop))
+  
+  yield_matrix <- matrix(0, nrow = length(farms), ncol = length(crops),
+                         dimnames = list(farms, crops))
+  
+  for (i in seq_len(nrow(agg_df))) {
+    r <- agg_df$farm_id[i]
+    c <- agg_df$crop[i]
+    yield_matrix[r, c] <- agg_df$yield_tons[i]
+  }
+  
+  farm_totals <- rowSums(yield_matrix)
+  crop_totals <- colSums(yield_matrix)
+  share_matrix <- round(prop.table(yield_matrix, margin = 1) * 100, 2)
+  
+  list(
+    yield_matrix = yield_matrix,
+    farm_totals = farm_totals,
+    crop_totals = crop_totals,
+    farm_crop_share_pct = share_matrix
+  )
+}
+
+engine_output <- run_farm_crop_engine(prepared_data)
+
+cat("=== TASK 4: FARM-BY-CROP YIELD MATRIX (TONS) ===\n")
+print(engine_output$yield_matrix)
+
+cat("\n=== TASK 4: TOTAL YIELD PER FARM (ROW SUMS) ===\n")
+print(engine_output$farm_totals)
+
+cat("\n=== TASK 4: TOTAL YIELD PER CROP (COLUMN SUMS) ===\n")
+print(engine_output$crop_totals)
+
+cat("\n=== TASK 4: CROP CONTRIBUTION SHARE PER FARM (%) ===\n")
+print(engine_output$farm_crop_share_pct)
